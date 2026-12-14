@@ -19,6 +19,8 @@ if grep -q '^[-+U]' "$work/submodules"; then
     cat "$work/submodules"
     exit 1
 fi
+# The upstream latestFeature policy otherwise selects a newer preinstalled runner SDK.
+sed -i 's/"rollForward": "latestFeature"/"rollForward": "disable"/' global.json
 printf 'Source: %s\nPackage: %s\nSDK: %s\n' "$SOURCE_COMMIT" "$PACKAGE_VERSION" "$(dotnet --version)"
 cat "$work/submodules"
 test "$(dotnet --version)" = 10.0.302
