@@ -1,5 +1,5 @@
 FROM debian:buster-slim AS baseline
-RUN printf '%s\n' 'deb http://archive.debian.org/debian buster main' > /etc/apt/sources.list
+RUN printf '%s\n' 'deb http://archive.debian.org/debian buster main' 'deb http://archive.debian.org/debian-security buster/updates main' > /etc/apt/sources.list
 
 FROM baseline AS native-builder
 RUN apt-get -o Acquire::Check-Valid-Until=false update \
