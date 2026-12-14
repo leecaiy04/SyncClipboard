@@ -25,6 +25,7 @@ printf 'Source: %s\nPackage: %s\nSDK: %s\n' "$SOURCE_COMMIT" "$PACKAGE_VERSION" 
 cat "$work/submodules"
 test "$(dotnet --version)" = 10.0.302
 git apply --unidiff-zero "$root/packaging/uos20/disable-native-updater.patch"
+git apply "$root/packaging/uos20/uos-desktop-fixes.patch"
 
 project=src/SyncClipboard.Desktop.Default/SyncClipboard.Desktop.Default.csproj
 stage="$work/package"
@@ -49,10 +50,12 @@ bash build/SetUpdateSource.sh -m manager -s apt -o "$app_dir" -n syncclipboard
 sed -e 's/${APP_FRIENDLY_NAME}/SyncClipboard/g' \
     -e "s/\${APP_ID}/$desktop_id/g" \
     -e 's/${APP_SHORT_SUMMARY}/Clipboard synchronization and history/g' \
-    -e 's|${INSTALL_EXEC}|/usr/bin/syncclipboard|g' \
+    -e 's|${INSTALL_EXEC}|/usr/lib/syncclipboard/SyncClipboard.Desktop.Default|g' \
     -e 's/${DESKTOP_NODISPLAY}/false/g; s/${DESKTOP_INTEGRATE}/false/g; s/${DESKTOP_TERMINAL}/false/g' \
     -e 's/${PRIME_CATEGORY}/Utility;/g; s/${APP_BASE_NAME}/SyncClipboard/g' \
     build/linux/app.desktop > "$stage/usr/share/applications/$desktop_id.desktop"
+install -Dm644 "$stage/usr/share/applications/$desktop_id.desktop" "$app_dir/$desktop_id.desktop"
+grep -Fxq 'TryExec=/usr/lib/syncclipboard/SyncClipboard.Desktop.Default' "$app_dir/$desktop_id.desktop"
 if grep -F '${' "$stage/usr/share/applications/$desktop_id.desktop"; then
     exit 1
 fi

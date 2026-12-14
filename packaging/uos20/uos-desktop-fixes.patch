@@ -1,0 +1,19 @@
+--- a/src/SyncClipboard.Core/Utilities/DesktopEntryHelper.cs
++++ b/src/SyncClipboard.Core/Utilities/DesktopEntryHelper.cs
+@@ -41,12 +41,9 @@
+         var fileName = $"{Env.LinuxPackageAppId}.desktop";
+         var filePath = Path.Combine(folder, fileName);
+
+-        if (Env.GetAppImageExecPath() is not null)
++        if (File.Exists(filePath))
+         {
+-            if (File.Exists(filePath))
+-            {
+-                File.Delete(filePath);
+-            }
++            File.Delete(filePath);
+         }
+     }
+-}
+\ No newline at end of file
++}

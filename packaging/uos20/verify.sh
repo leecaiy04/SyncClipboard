@@ -9,6 +9,9 @@ apt-get -o Acquire::Check-Valid-Until=false update
 apt-get install -y --no-install-recommends /artifacts/SyncClipboard-3.3.5-UOS20-amd64.deb
 test "$(dpkg-query -W -f='${Status}' syncclipboard)" = 'install ok installed'
 desktop-file-validate /usr/share/applications/xyz.jericx.desktop.syncclipboard.desktop
+test -s /usr/lib/syncclipboard/xyz.jericx.desktop.syncclipboard.desktop
+grep -Fxq 'TryExec=/usr/lib/syncclipboard/SyncClipboard.Desktop.Default' \
+    /usr/lib/syncclipboard/xyz.jericx.desktop.syncclipboard.desktop
 test -x /usr/bin/syncclipboard
 test -s /usr/share/icons/hicolor/scalable/apps/xyz.jericx.desktop.syncclipboard.svg
 
