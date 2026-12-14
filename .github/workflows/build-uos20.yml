@@ -25,6 +25,20 @@ jobs:
           path: upstream
           persist-credentials: false
           submodules: recursive
+      - name: Checkout SharpHook 8.0.0 native source
+        uses: actions/checkout@v6
+        with:
+          repository: TolikPylypchuk/libuiohook
+          ref: a41658fb2bef7503a3bcb305ab8bf849755fe906
+          path: libuiohook
+          persist-credentials: false
+      - name: Rebuild XRecord input backend on glibc 2.28
+        run: |
+          mkdir -p native-uos20
+          docker build --platform linux/amd64 --target native-builder -t syncclipboard-uos20-native packaging/uos20
+          docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
+            -v "$PWD/libuiohook:/source:ro" -v "$PWD/native-uos20:/native" \
+            syncclipboard-uos20-native bash /usr/local/bin/build-xrecord
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.302

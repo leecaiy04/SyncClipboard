@@ -36,6 +36,11 @@ test -x "$app_dir/SyncClipboard.Desktop.Default"
 test -s "$app_dir/libcoreclr.so"
 test -s "$app_dir/libhostfxr.so"
 
+# The UOS package targets DDE on X11 and uses SharpHook's XRecord backend.
+rm -- "$app_dir"/libuiohook{,-x11,-wayland,-xrecord}.so
+install -m 644 "$root"/native-uos20/libuiohook{,-xrecord}.so "$app_dir/"
+printf 'libuiohook source: %s (XRecord)\n' "$(git -C "$root/libuiohook" rev-parse HEAD)"
+
 mkdir -p "$stage/DEBIAN" "$stage/usr/bin" "$stage/usr/share/applications"
 ln -s ../lib/syncclipboard/SyncClipboard.Desktop.Default "$stage/usr/bin/syncclipboard"
 bash build/SetUpdateSource.sh -m manager -s apt -o "$app_dir" -n syncclipboard
@@ -51,6 +56,8 @@ install -Dm644 build/linux/icons/icon.svg "$stage/usr/share/icons/hicolor/scalab
 install -Dm644 build/linux/metainfo.xml "$stage/usr/share/metainfo/$desktop_id.metainfo.xml"
 install -Dm644 LICENSE "$stage/usr/share/doc/syncclipboard/copyright"
 cp -a LICENSES "$stage/usr/share/doc/syncclipboard/"
+install -Dm644 "$root/libuiohook/COPYING.md" "$stage/usr/share/doc/syncclipboard/libuiohook/COPYING.md"
+install -Dm644 "$root/libuiohook/COPYING.LESSER.md" "$stage/usr/share/doc/syncclipboard/libuiohook/COPYING.LESSER.md"
 cat > "$stage/DEBIAN/control" <<CONTROL
 Package: syncclipboard
 Version: $PACKAGE_VERSION
@@ -58,7 +65,7 @@ Architecture: amd64
 Maintainer: SyncClipboard UOS packaging <https://github.com/leecaiy04/SyncClipboard/issues>
 Section: utils
 Priority: optional
-Depends: libc6 (>= 2.28), libstdc++6, libgcc1 | libgcc-s1, libgssapi-krb5-2, libicu63 | libicu66 | libicu67 | libicu70 | libicu72 | libicu74 | libicu76, libssl1.1 | libssl3 | libssl3t64, zlib1g, libfontconfig1, libfreetype6, libglib2.0-0 | libglib2.0-0t64, libdbus-1-3, libice6, libsm6, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxext6, libxfixes3, libxi6, libxrandr2, libxrender1, libxtst6
+Depends: libc6 (>= 2.28), libstdc++6, libgcc1 | libgcc-s1, libgssapi-krb5-2, libicu63 | libicu66 | libicu67 | libicu70 | libicu72 | libicu74 | libicu76, libssl1.1 | libssl3 | libssl3t64, zlib1g, libfontconfig1, libfreetype6, libglib2.0-0 | libglib2.0-0t64, libdbus-1-3, libice6, libsm6, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxext6, libxfixes3, libxi6, libxrandr2, libxrender1, libxt6, libxtst6, libxkbcommon0, libxkbcommon-x11-0
 Description: SyncClipboard desktop client for UOS 20 amd64
  Cross-platform clipboard synchronization and local clipboard history.
 CONTROL

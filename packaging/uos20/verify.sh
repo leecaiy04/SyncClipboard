@@ -22,6 +22,7 @@ versions() {
 libstdcxx=$(readlink -f /usr/lib/x86_64-linux-gnu/libstdc++.so.6)
 cpp_versions=$(objdump -T "$libstdcxx" | awk '{for(i=1;i<=NF;i++) if ($i ~ /^(GLIBCXX_|CXXABI_)/) print $i}' | sort -u)
 printf '\nELF ABI requirements:\n'
+abi_failed=0
 while IFS= read -r -d '' binary; do
     if ! readelf -h "$binary" >/dev/null 2>&1; then
         continue
@@ -30,16 +31,23 @@ while IFS= read -r -d '' binary; do
     printf '%s: %s\n' "${binary##*/}" "$(tr '\n' ' ' <<< "$required")"
     while IFS= read -r version; do
         case "$version" in
-            GLIBC_[0-9]*) dpkg --compare-versions "${version#GLIBC_}" le 2.28 ;;
+            GLIBC_[0-9]*) dpkg --compare-versions "${version#GLIBC_}" le 2.28 || abi_failed=1 ;;
             GLIBC_*) echo "Unexpected glibc requirement: $version" >&2; exit 1 ;;
-            GLIBCXX_*|CXXABI_*) grep -Fxq "$version" <<< "$cpp_versions" ;;
+            GLIBCXX_*|CXXABI_*) grep -Fxq "$version" <<< "$cpp_versions" || abi_failed=1 ;;
         esac
     done <<< "$required"
     if ! dependencies=$(ldd "$binary" 2>&1) || grep -q 'not found' <<< "$dependencies"; then
         printf '%s\n' "$dependencies" >&2
-        exit 1
+        abi_failed=1
     fi
 done < <(find /usr/lib/syncclipboard -type f -print0)
+test "$abi_failed" -eq 0
+for hook in /usr/lib/syncclipboard/libuiohook{,-xrecord}.so; do
+    dependencies=$(ldd -r "$hook" 2>&1)
+    if grep -E 'not found|undefined symbol' <<< "$dependencies"; then
+        exit 1
+    fi
+done
 echo 'PASS: package installs, desktop assets are present, ELF ABI and linker checks passed.'
 
 useradd -m smoke
