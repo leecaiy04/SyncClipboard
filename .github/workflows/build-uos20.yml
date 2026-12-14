@@ -1,0 +1,71 @@
+name: Build SyncClipboard 3.3.5 for UOS 20
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      SOURCE_COMMIT: dc6102769d2298ed63750e2a959a96c95400b72b
+      PACKAGE_VERSION: 3.3.5-1+uos20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Checkout pinned upstream source
+        uses: actions/checkout@v6
+        with:
+          repository: Jeric-X/SyncClipboard
+          ref: ${{ env.SOURCE_COMMIT }}
+          path: upstream
+          persist-credentials: false
+          submodules: recursive
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.302
+      - name: Build and inspect deb
+        run: bash packaging/uos20/build.sh
+      - name: Verify installation and X11 startup on glibc 2.28
+        shell: bash
+        run: |
+          docker build --platform linux/amd64 -t syncclipboard-uos20-test packaging/uos20
+          docker run --rm --platform linux/amd64 \
+            -v "$PWD/dist-uos20:/artifacts:ro" syncclipboard-uos20-test \
+            2>&1 | tee -a dist-uos20/verification.txt
+      - name: Finalize artifacts
+        run: |
+          cd dist-uos20
+          test -s SyncClipboard-3.3.5-UOS20-amd64.deb
+          test -s verification.txt
+          sha256sum SyncClipboard-3.3.5-UOS20-amd64.deb > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SyncClipboard-3.3.5-UOS20-amd64
+          path: |
+            dist-uos20/SyncClipboard-3.3.5-UOS20-amd64.deb
+            dist-uos20/SHA256SUMS
+            dist-uos20/verification.txt
+          if-no-files-found: error
+          compression-level: 0
+      - name: Record result
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          {
+            echo '## SyncClipboard 3.3.5 · UOS 20 amd64'
+            echo
+            echo "- 源码提交：$SOURCE_COMMIT"
+            echo "- Debian 版本：$PACKAGE_VERSION"
+            echo "- 云端任务结果：$JOB_STATUS"
+            if [[ "$JOB_STATUS" == success ]]; then
+              echo '- 已通过 xz 包结构、ELF ABI、Debian 10 安装和 Xvfb 启动检查。详情见 verification.txt。'
+            fi
+            echo '- 未测：统信 UOS 20 真机、4.19 内核、DDE 托盘、中文与图片剪贴板、真实账号同步。'
+          } >> "$GITHUB_STEP_SUMMARY"

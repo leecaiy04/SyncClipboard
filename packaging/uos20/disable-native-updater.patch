@@ -1,0 +1,5 @@
+--- a/src/SyncClipboard.Desktop.Default/SyncClipboard.Desktop.Default.csproj
++++ b/src/SyncClipboard.Desktop.Default/SyncClipboard.Desktop.Default.csproj
+@@ -37,2 +36,0 @@
+-  <Import Project="../SyncClipboard.Updater.Core/Updater.targets" />
+-
