@@ -51,7 +51,9 @@ sed -e 's/${APP_FRIENDLY_NAME}/SyncClipboard/g' \
     -e 's/${DESKTOP_NODISPLAY}/false/g; s/${DESKTOP_INTEGRATE}/false/g; s/${DESKTOP_TERMINAL}/false/g' \
     -e 's/${PRIME_CATEGORY}/Utility;/g; s/${APP_BASE_NAME}/SyncClipboard/g' \
     build/linux/app.desktop > "$stage/usr/share/applications/$desktop_id.desktop"
-! grep -F '${' "$stage/usr/share/applications/$desktop_id.desktop"
+if grep -F '${' "$stage/usr/share/applications/$desktop_id.desktop"; then
+    exit 1
+fi
 install -Dm644 build/linux/icons/icon.svg "$stage/usr/share/icons/hicolor/scalable/apps/$desktop_id.svg"
 install -Dm644 build/linux/metainfo.xml "$stage/usr/share/metainfo/$desktop_id.metainfo.xml"
 install -Dm644 LICENSE "$stage/usr/share/doc/syncclipboard/copyright"

@@ -34,4 +34,4 @@ sudo apt remove syncclipboard
 3. 在文本编辑器复制 `统信 UOS 剪贴板测试 123`，查看本地历史再粘贴，确认中文完整。登录同一同步账号，在 UOS 和另一设备分别发送一次，验证双向内容。
 4. 从截图工具复制一张小图到剪贴板，检查历史中的预览，并粘贴到图片编辑器。再在另一设备接收图片并粘贴，确认图像完整。
 
-UOS 包面向 DDE 的 X11 会话。SharpHook 8.0.0 上游固定的 libuiohook 提交为 `a41658fb2bef7503a3bcb305ab8bf849755fe906`，本包在 Debian 10 中重编加载器和 XRecord 后端。全局快捷键使用默认的 XRecord 模式。低级 X11 和 Wayland 后端未打包。
+UOS 包面向 DDE 的 X11 会话。SharpHook 8.0.0 上游固定的 libuiohook 提交为 `a41658fb2bef7503a3bcb305ab8bf849755fe906`，本包在 Debian 10 中重编加载器和 XRecord 后端。全局快捷键使用默认的 XRecord 模式。低级 X11 和 Wayland 后端未打包。打包目录中的兼容头文件为旧版 xkbcommon 补齐 Unicode 到键符的转换。

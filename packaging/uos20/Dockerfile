@@ -7,6 +7,7 @@ RUN apt-get -o Acquire::Check-Valid-Until=false update \
        libxkbcommon-x11-dev libx11-xcb-dev libxt-dev libxrandr-dev \
     && rm -rf /var/lib/apt/lists/*
 COPY build-xrecord.sh /usr/local/bin/build-xrecord
+COPY xkbcommon-compat.h /usr/local/include/xkbcommon-compat.h
 
 FROM baseline AS validation
 RUN apt-get -o Acquire::Check-Valid-Until=false update \
