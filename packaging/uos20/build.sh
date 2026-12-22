@@ -26,6 +26,7 @@ cat "$work/submodules"
 test "$(dotnet --version)" = 10.0.302
 git apply --unidiff-zero "$root/packaging/uos20/disable-native-updater.patch"
 git apply "$root/packaging/uos20/uos-desktop-fixes.patch"
+git apply --unidiff-zero "$root/packaging/uos20/history-settings.patch"
 
 project=src/SyncClipboard.Desktop.Default/SyncClipboard.Desktop.Default.csproj
 stage="$work/package"
@@ -46,6 +47,7 @@ printf 'libuiohook source: %s (XRecord)\n' "$(git -C "$root/libuiohook" rev-pars
 
 mkdir -p "$stage/DEBIAN" "$stage/usr/bin" "$stage/usr/share/applications"
 ln -s ../lib/syncclipboard/SyncClipboard.Desktop.Default "$stage/usr/bin/syncclipboard"
+install -m755 "$root/packaging/uos20/history-config.py" "$stage/usr/bin/syncclipboard-history"
 bash build/SetUpdateSource.sh -m manager -s apt -o "$app_dir" -n syncclipboard
 sed -e 's/${APP_FRIENDLY_NAME}/SyncClipboard/g' \
     -e "s/\${APP_ID}/$desktop_id/g" \
@@ -74,6 +76,7 @@ Architecture: amd64
 Maintainer: SyncClipboard UOS packaging <https://github.com/leecaiy04/SyncClipboard/issues>
 Section: utils
 Priority: optional
+Recommends: python3
 Depends: libc6 (>= 2.28), libstdc++6, libgcc1 | libgcc-s1, libgssapi-krb5-2, libicu63 | libicu66 | libicu67 | libicu70 | libicu72 | libicu74 | libicu76, libssl1.1 | libssl3 | libssl3t64, zlib1g, libfontconfig1, libfreetype6, libglib2.0-0 | libglib2.0-0t64, libdbus-1-3, libice6, libsm6, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxext6, libxfixes3, libxi6, libxrandr2, libxrender1, libxt6, libxtst6, libxkbcommon0, libxkbcommon-x11-0, libpng16-16, libjpeg62-turbo, libwebp6 | libwebp7, libwebpdemux2, libwebpmux3, libtiff5 | libtiff6, liblcms2-2, libxml2, libopenjp2-7, libheif1, libbz2-1.0, liblzma5, liblqr-1-0
 Description: SyncClipboard desktop client for UOS 20 amd64
  Cross-platform clipboard synchronization and local clipboard history.

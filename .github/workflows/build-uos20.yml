@@ -12,11 +12,13 @@ jobs:
     timeout-minutes: 40
     env:
       SOURCE_COMMIT: dc6102769d2298ed63750e2a959a96c95400b72b
-      PACKAGE_VERSION: 3.3.5-2+uos20
+      PACKAGE_VERSION: 3.3.5-3+uos20
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Test history configuration recovery
+        run: python3 packaging/uos20/test_history_config.py
       - name: Checkout pinned upstream source
         uses: actions/checkout@v6
         with:

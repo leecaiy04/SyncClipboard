@@ -1,0 +1,22 @@
+--- a/src/SyncClipboard.Core/ViewModels/HistorySettingViewModel.cs
++++ b/src/SyncClipboard.Core/ViewModels/HistorySettingViewModel.cs
+@@ -68,13 +68,1 @@
+-    private HistoryConfig GetCurrentRecord()
+-    {
+-        return _configManager.GetConfig<HistoryConfig>() with
+-        {
+-            EnableHistory = EnableHistory,
+-            EnableSyncHistory = EnableSyncHistory,
+-            AutoDeleteMissingLocalFiles = AutoDeleteMissingLocalFiles,
+-            ProtectTaggedRecords = ProtectTaggedRecords,
+-            ProtectTitledRecords = ProtectTitledRecords,
+-            MaxItemCount = MaxItemCount,
+-            HistoryRetentionMinutes = HistoryRetentionMinutes
+-        };
+-    }
++    private HistoryConfig GetCurrentRecord() => _configManager.GetConfig<HistoryConfig>();
+--- a/src/SyncClipboard.Desktop/Views/HistorySettingPage.axaml
++++ b/src/SyncClipboard.Desktop/Views/HistorySettingPage.axaml
+@@ -45,1 +45,1 @@
+-                <ui:FASettingsExpanderItem Content="{x:Static i18n:Strings.EnableSyncHistory}" Description="{x:Static i18n:Strings.EnableSyncHistoryDescription}" IsVisible="{Binding ServerSyncSupported}">
++                <ui:FASettingsExpanderItem Content="{x:Static i18n:Strings.EnableSyncHistory}" Description="{x:Static i18n:Strings.EnableSyncHistoryDescription}" IsEnabled="{Binding EnableHistory}" IsVisible="{Binding ServerSyncSupported}">

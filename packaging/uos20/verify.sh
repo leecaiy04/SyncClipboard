@@ -13,6 +13,7 @@ test -s /usr/lib/syncclipboard/xyz.jericx.desktop.syncclipboard.desktop
 grep -Fxq 'TryExec=/usr/lib/syncclipboard/SyncClipboard.Desktop.Default' \
     /usr/lib/syncclipboard/xyz.jericx.desktop.syncclipboard.desktop
 test -x /usr/bin/syncclipboard
+test -x /usr/bin/syncclipboard-history
 test -s /usr/share/icons/hicolor/scalable/apps/xyz.jericx.desktop.syncclipboard.svg
 
 versions() {
